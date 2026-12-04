@@ -1,0 +1,231 @@
+{
+    "address_types": ["ipv4", "ipv6"],
+    "ipv4base": "203.0.113.128",
+    "ipv4mask": 30,
+    "ipv6base": "2001:db8:100::",
+    "ipv6mask": 64,
+    "link_ip_start": {"ipv4": "203.0.113.128", "v4mask": 30, "ipv6": "2001:db8:100::", "v6mask": 64},
+    "lo_prefix": {"ipv4": "1.0.", "v4mask": 32, "ipv6": "2001:db8:f::", "v6mask": 128},
+    "routers": {
+        "h1": {
+            "links": {
+                "l1": {"ipv4": "198.51.100.2/24", "ipv6": "2001:db8:2::2/64"}
+            },
+            "static_routes": [
+                {"network": "0.0.0.0/0", "next_hop": "198.51.100.1"},
+                {"network": "0::0/0", "next_hop": "2001:db8:2::1"}
+            ]
+        },
+        "h2": {
+            "links": {
+                "l1": {"ipv4": "192.0.2.50/24", "ipv6": "2001:db8:1::50/64"}
+            },
+            "static_routes": [
+                {"network": "0.0.0.0/0", "next_hop": "192.0.2.1"},
+                {"network": "0::0/0", "next_hop": "2001:db8:1::1"}
+            ]
+        },
+        "h3": {
+            "links": {
+                "l2": {"ipv4": "203.0.113.3/26", "ipv6": "2001:db8:3::3/64"}
+            },
+            "static_routes": [
+                {"network": "0.0.0.0/0", "next_hop": "203.0.113.1"},
+                {"network": "0::0/0", "next_hop": "2001:db8:3::1"}
+            ]
+        },
+        "h4": {
+            "links": {
+                "l2": {"ipv4": "203.0.113.68/26", "ipv6": "2001:db8:4::4/64"}
+            },
+            "static_routes": [
+                {"network": "0.0.0.0/0", "next_hop": "203.0.113.65"},
+                {"network": "0::0/0", "next_hop": "2001:db8:4::1"}
+            ]
+        },
+        "l1": {
+            "links": {
+                "h1": {"ipv4": "198.51.100.1/24", "ipv6": "2001:db8:2::1/64", "vrf": "EXIT"},
+                "h2": {"ipv4": "192.0.2.1/24", "ipv6": "2001:db8:1::1/64", "vrf": "ADMIN"},
+                "s1-link1": {"ipv4": "auto", "ipv6": "auto", "vrf": "ADMIN"},
+                "s1-link2": {"ipv4": "auto", "ipv6": "auto", "vrf": "EXIT"}
+            },
+            "vrfs": [
+                {"name": "ADMIN", "id": "1002"},
+                {"name": "EXIT", "id": "1003"}
+            ],
+            "bgp": [
+                {
+                    "local_as": "64900",
+                    "vrf": "ADMIN",
+                    "router_id": "10.255.0.1",
+                    "address_family": {
+                        "ipv4": {
+                            "unicast": {
+                                "redistribute": [{"redist_type": "connected"}],
+                                "neighbor": {
+                                    "s1": {"dest_link": {"l1-link1": {"keepalivetimer": 1, "holddowntimer": 3}}}
+                                }
+                            }
+                        },
+                        "ipv6": {
+                            "unicast": {
+                                "redistribute": [{"redist_type": "connected"}],
+                                "neighbor": {
+                                    "s1": {"dest_link": {"l1-link1": {"keepalivetimer": 1, "holddowntimer": 3}}}
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "local_as": "64900",
+                    "vrf": "EXIT",
+                    "router_id": "10.255.0.1",
+                    "address_family": {
+                        "ipv4": {
+                            "unicast": {
+                                "redistribute": [{"redist_type": "connected"}],
+                                "neighbor": {
+                                    "s1": {"dest_link": {"l1-link2": {"keepalivetimer": 1, "holddowntimer": 3}}}
+                                }
+                            }
+                        },
+                        "ipv6": {
+                            "unicast": {
+                                "redistribute": [{"redist_type": "connected"}],
+                                "neighbor": {
+                                    "s1": {"dest_link": {"l1-link2": {"keepalivetimer": 1, "holddowntimer": 3}}}
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "l2": {
+            "links": {
+                "h3": {"ipv4": "203.0.113.1/26", "ipv6": "2001:db8:3::1/64", "vrf": "ADMIN"},
+                "h4": {"ipv4": "203.0.113.65/26", "ipv6": "2001:db8:4::1/64", "vrf": "EXIT"},
+                "s1-link1": {"ipv4": "auto", "ipv6": "auto", "vrf": "ADMIN"},
+                "s1-link2": {"ipv4": "auto", "ipv6": "auto", "vrf": "EXIT"}
+            },
+            "vrfs": [
+                {"name": "ADMIN", "id": "1002"},
+                {"name": "EXIT", "id": "1003"}
+            ],
+            "bgp": [
+                {
+                    "local_as": "64901",
+                    "vrf": "ADMIN",
+                    "router_id": "10.255.0.2",
+                    "address_family": {
+                        "ipv4": {
+                            "unicast": {
+                                "redistribute": [{"redist_type": "connected"}],
+                                "neighbor": {
+                                    "s1": {"dest_link": {"l2-link1": {"keepalivetimer": 1, "holddowntimer": 3}}}
+                                }
+                            }
+                        },
+                        "ipv6": {
+                            "unicast": {
+                                "redistribute": [{"redist_type": "connected"}],
+                                "neighbor": {
+                                    "s1": {"dest_link": {"l2-link1": {"keepalivetimer": 1, "holddowntimer": 3}}}
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "local_as": "64901",
+                    "vrf": "EXIT",
+                    "router_id": "10.255.0.2",
+                    "address_family": {
+                        "ipv4": {
+                            "unicast": {
+                                "redistribute": [{"redist_type": "connected"}],
+                                "neighbor": {
+                                    "s1": {"dest_link": {"l2-link2": {"keepalivetimer": 1, "holddowntimer": 3}}}
+                                }
+                            }
+                        },
+                        "ipv6": {
+                            "unicast": {
+                                "redistribute": [{"redist_type": "connected"}],
+                                "neighbor": {
+                                    "s1": {"dest_link": {"l2-link2": {"keepalivetimer": 1, "holddowntimer": 3}}}
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "s1": {
+            "links": {
+                "l1-link1": {"ipv4": "auto", "ipv6": "auto", "vrf": "ADMIN"},
+                "l1-link2": {"ipv4": "auto", "ipv6": "auto", "vrf": "EXIT"},
+                "l2-link1": {"ipv4": "auto", "ipv6": "auto", "vrf": "ADMIN"},
+                "l2-link2": {"ipv4": "auto", "ipv6": "auto", "vrf": "EXIT"}
+            },
+            "vrfs": [
+                {"name": "ADMIN", "id": "1002"},
+                {"name": "EXIT", "id": "1003"}
+            ],
+            "bgp": [
+                {
+                    "local_as": "65000",
+                    "vrf": "ADMIN",
+                    "router_id": "10.255.0.3",
+                    "address_family": {
+                        "ipv4": {
+                            "unicast": {
+                                "redistribute": [{"redist_type": "connected"}],
+                                "neighbor": {
+                                    "l1": {"dest_link": {"s1-link1": {"keepalivetimer": 1, "holddowntimer": 3}}},
+                                    "l2": {"dest_link": {"s1-link1": {"keepalivetimer": 1, "holddowntimer": 3}}}
+                                }
+                            }
+                        },
+                        "ipv6": {
+                            "unicast": {
+                                "redistribute": [{"redist_type": "connected"}],
+                                "neighbor": {
+                                    "l1": {"dest_link": {"s1-link1": {"keepalivetimer": 1, "holddowntimer": 3}}},
+                                    "l2": {"dest_link": {"s1-link1": {"keepalivetimer": 1, "holddowntimer": 3}}}
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "local_as": "65000",
+                    "vrf": "EXIT",
+                    "router_id": "10.255.0.3",
+                    "address_family": {
+                        "ipv4": {
+                            "unicast": {
+                                "redistribute": [{"redist_type": "connected"}],
+                                "neighbor": {
+                                    "l1": {"dest_link": {"s1-link2": {"keepalivetimer": 1, "holddowntimer": 3}}},
+                                    "l2": {"dest_link": {"s1-link2": {"keepalivetimer": 1, "holddowntimer": 3}}}
+                                }
+                            }
+                        },
+                        "ipv6": {
+                            "unicast": {
+                                "redistribute": [{"redist_type": "connected"}],
+                                "neighbor": {
+                                    "l1": {"dest_link": {"s1-link2": {"keepalivetimer": 1, "holddowntimer": 3}}},
+                                    "l2": {"dest_link": {"s1-link2": {"keepalivetimer": 1, "holddowntimer": 3}}}
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    }
+}
